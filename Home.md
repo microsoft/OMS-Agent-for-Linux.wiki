@@ -41,3 +41,44 @@ After installing the Linux agent for OMS packages, the following additional syst
 * A non-privileged user named: `omsagent` is created. This is the account the omsagent daemon runs as
 * A sudoers “include” file is created at /etc/sudoers.d/omsagent This authorizes omsagent to restart the syslog and omsagent daemons. If sudo “include” directives are not supported in the installed version of sudo, these entries will be written to /etc/sudoers.
 * •	The syslog configuration is modified to forward a subset of events to the agent. For more information, see the **Configuring Data Collection** section below
+
+## Steps to install the OMS Agent for Linux
+The Linux agent is provided in a self-extracting and installable shell script bundle. This bundle contains Debian and RPM packages for each of the agent components and can be installed directly or extracted to retrieve the individual packages. One bundle is provided for x64 architectures and one for x86 architectures. 
+
+**Installing the agent**
+
+1. Transfer the appropriate bundle (x86 or x64) to your Linux computer, using scp/sftp.
+2. Install the bundle by using the `--install` or `--upgrade` argument. Note: use the `--upgrade` argument if any existing packages are installed, as would be the case if the Linux agent for System Center Operations Manager is already installed. To onboard to Operations Management Suite during installation, provide the `-w <WorkspaceID>` and `-s <Shared Key>` parameters.
+
+**To install and onboard directly:**
+```
+sudo sh ./omsagent-1.0.0-27.universal.x86.sh --install –w <workspaceid> -s <shared key>
+```
+
+**To install the agent packages and onboard at a later time:**
+```
+sudo sh ./omsagent-1.0.0-27.universal.x86.sh --install 
+```
+
+**To extract the agent packages from the bundle without installing:**
+```
+sudo sh ./omsagent-1.0.0-27.universal.x86.sh –-extract
+```
+
+**All bundle operations:**
+```
+Options:
+  --extract              Extract contents and exit.
+  --force                Force upgrade (override version checks).
+  --install              Install the package from the system.
+  --purge                Uninstall the package and remove all related data.
+  --remove               Uninstall the package from the system.
+  --restart-deps         Reconfigure and restart dependent service
+  --upgrade              Upgrade the package in the system.
+  --debug                use shell debug mode.
+
+  -w id, --id id         Use workspace ID <id> for automatic onboarding.
+  -s key, --shared key   Use <key> as the shared key for automatic onboarding.
+
+  -? | --help            shows this usage text.
+```
