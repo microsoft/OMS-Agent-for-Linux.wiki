@@ -82,3 +82,33 @@ Options:
 
   -? | --help            shows this usage text.
 ```
+
+**MD5 Checksums**
+```
+```
+
+## Onboarding with Operations Management Suite
+If a workspace ID and key were not provided during the bundle installation, the agent must be subsequently registered with Operations Management Suite.
+
+### Onboarding using the command line
+Run the omsadmin.sh command supplying the workspace id and key for your workspace. This command must be run as root (w/ sudo elevation) or run as the created omsagent user:
+```
+cd /opt/microsoft/omsagent/bin
+sudo ./omsadmin.sh -w <WorkspaceID> -s <Shared Key>
+```
+
+### Onboarding using a file
+1.	Create the file /etc/omsagent-onboard.conf The file must be writable for the user omsagent. 
+sudo su omsagent vi /etc/omsagent-onboard.conf
+2.	Insert the following lines in the file with your Workspace ID and Shared Key:
+`WORKSPACE_ID=<WorkspaceID>`
+`SHARED_KEY=<Shared Key>`
+3.	Restart the omsagent:
+sudo service omsagent restart
+4.	The file will be deleted on successful onboarding
+
+## Viewing Linux Data
+### Viewing Syslog events
+From within the Operations Management Suite portal, access the **Log Search** tile. Predefined syslog search queries can be found in the **Log Management** grouping.
+
+
