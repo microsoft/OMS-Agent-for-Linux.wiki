@@ -130,4 +130,16 @@ Data to collect (e.g. syslog events and performance metrics) can be defined cent
 * Select **Syslogs** from the left-hand settings list
 * Add or remove *facilities* to collect. For each facility, you can select relevant *severities* to collect
 
+![](https://github.com/MSFTOSSMgmt/OMS-Agent-for-Linux/blob/master/docs/pictures/SyslogConfig.png?raw=true)
 
+### Configuring Linux Performance Counter collection from the OMS portal
+* Log into the Operations Management Suite **Portal**
+* From the **Overview** dashboard, select **Settings**
+* From the Settings page, click on the **Data**  link 
+* Select **Linux performance counters** from the left-hand settings list
+* Add or remove performance counters to collect. A complete list of available performance counters is available in the Appendix of this document. 
+ * You can define a collection interval for each *Object* (i.e. category of performance counters).
+ * Optionally, you can filter all performance counters for an *Object to a subset of instances. This is done by providing a Regular Expression value for the **InstanceName** input. For example: 
+   * * - will match all instances
+    * **(/|/var)** – will match Logical Disk instances named: `/` or `/var`
+    * **_Total** – will match Processor instances named _Total
