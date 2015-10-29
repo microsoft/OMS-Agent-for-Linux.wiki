@@ -124,10 +124,10 @@ From within the Operations Management Suite portal, access the Log Search tile. 
 Data to collect (e.g. syslog events and performance metrics) can be defined centrally in the Operations Management Suite portal, or on the agents directly.  Selections that you define in the portal for data collection will be applied to the agents within 5 minutes. 
 
 ### Configuring Syslog collection from the OMS portal
-•	Log into the Operations Management Suite **Portal**
-•	From the **Overview** dashboard, select **Settings**
-•	From the Settings page, click on the **Data** link 
-•	Select **Syslogs** from the left-hand settings list
-•	Add or remove *facilities* to collect. For each facility, you can select relevant *severities* to collect
+* Log into the Operations Management Suite **Portal**
+* From the **Overview** dashboard, select **Settings**
+* From the Settings page, click on the **Data** link 
+* Select **Syslogs** from the left-hand settings list
+* Add or remove *facilities* to collect. For each facility, you can select relevant *severities* to collect
 
 
