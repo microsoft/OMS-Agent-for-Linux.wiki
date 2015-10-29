@@ -143,3 +143,144 @@ Data to collect (e.g. syslog events and performance metrics) can be defined cent
    * * - will match all instances
     * **(/|/var)** – will match Logical Disk instances named: `/` or `/var`
     * **_Total** – will match Processor instances named _Total
+
+![](https://github.com/MSFTOSSMgmt/OMS-Agent-for-Linux/blob/master/docs/pictures/PerfConfig.png?raw=true)
+
+## Enabling Application Performance Counters
+### Enabling MySQL Performance Counters
+If MySQL Server or MariaDB Server is detected on the computer when the omsagent bundle is installed a performance monitoring provider for MySQL Server will be automatically installed. This provide connects to the local MySQL/MariaDB server to expose performance statistics. MySQL user credentials must be configured so that the provider can access the MySQL Server.
+
+To define a default user account for the MySQL server on localhost:
+*Note: the credentials file must be readable by the omsagent account. Running the mycimprovauth command as omsgent is recommended.*
+
+```
+sudo su omsagent -c '/opt/microsoft/mysql-cimprov/bin/mycimprovauth default 127.0.0.1 <username> <password>'
+
+sudo service omiserverd restart
+```
+Alternatively, you can specify the required MySQL credentials in a file, by creating the file: `/var/opt/microsoft/mysql-cimprov/auth/omsagent/mysql-auth`. For more information on managing MySQL credentials for monitoring through the mysql-auth file, see **Appendix C** of this document.
+
+Reference the **Appendix B** of this document for details on object permissions required by the MySQL user to collect MySQL Server performance data. 
+
+### Enabling Apache HTTP Server Performance Counters
+If Apache HTTP Server is detected on the computer when the omsagent bundle is installed, a performance monitoring provider for Apache HTTP Server will be automatically installed. This provider relies on an Apache “module” that must be loaded into the Apache HTTP Server in order to access performance data. The module can be loaded with the following command:
+```
+sudo /opt/microsoft/apache-cimprov/bin/apache_config.sh -c
+```
+
+To unload the Apache monitoring module, run the following command:
+```
+sudo /opt/microsoft/apache-cimprov/bin/apache_config.sh -u
+```
+
+## Configuring Collected Data on the Linux Computer
+Syslog events and performance counters to collect can be specified in configuration files on the Linux computers. *If you opt to configure data collection through editing of the agent configuration files, you should disable the centralized configuration*.  Instructions are provided below to configure data collection in the agent’s configuration files as well as to disable central configuration for all Linux agents, or individual computers. 
+
+### Disabling central configuration
+#### Diabling central configuration for all Linux computers
+TODO:
+#### Disabling central configuration for an individual Linux computer
+The centralized configuration of data collection can be disabled for an individual Linux computer with the OMS_MetaConfigHelper.py script.  This can be useful if a subset of computers should have a specialized configuration. 
+
+To disable centralized configuration:
+```
+sudo /opt/microsoft/omsconfig/Scripts/OMS_MetaConfigHelper.py --disable
+```
+
+To re-enable centralized configuration:
+```
+sudo /opt/microsoft/omsconfig/Scripts/OMS_MetaConfigHelper.py –enable
+```
+
+### Syslog events
+Syslog events are sent from the syslog daemon (e.g. rsyslog or syslog-ng) to a local port the agent is listening on (by default port 25224). When the agent is installed, a default syslog configuration is applied. This can be found at:
+•	Rsyslog: `/etc/rsyslog.d/rsyslog-oms.conf`
+•	Syslog-ng: `/etc/syslog-ng/syslog-ng.conf`
+The default OMS Agent syslog configuration uploads syslog events from all facilities with a severity of warning or higher. 
+*Note: if you edit the syslog configuration, the syslog daemon must be restarted for the changes to take effect.*
+ 
+The default syslog configuration for the Linux agent for OMS is:
+
+#### Rsyslog
+```
+kern.warning       @127.0.0.1:25224
+user.warning       @127.0.0.1:25224
+daemon.warning     @127.0.0.1:25224
+auth.warning       @127.0.0.1:25224
+syslog.warning     @127.0.0.1:25224
+uucp.warning       @127.0.0.1:25224
+authpriv.warning   @127.0.0.1:25224
+ftp.warning        @127.0.0.1:25224
+cron.warning       @127.0.0.1:25224
+local0.warning     @127.0.0.1:25224
+local1.warning     @127.0.0.1:25224
+local2.warning     @127.0.0.1:25224
+local3.warning     @127.0.0.1:25224
+local4.warning     @127.0.0.1:25224
+local5.warning     @127.0.0.1:25224
+local6.warning     @127.0.0.1:25224
+local7.warning     @127.0.0.1:25224
+```
+
+#### Syslog-ng
+```
+#OMS_facility = all
+filter f_warning_oms { level(warning); };
+destination warning_oms { tcp("127.0.0.1" port(25224)); };
+log { source(src); filter(f_warning_oms); destination(warning_oms); };
+```
+
+### Performance metrics
+Performance metrics to collect are controlled by the configuration in `/etc/opt/microsoft/omsagent/conf/omsagent.conf`. The appendix to this document details available classes and metrics in this release of the agent.
+
+Each Object (or category) of performance metrics to collect should be defined in the configuration file as a single `<source>` element. The syntax follows the pattern:
+```
+<source>
+  type oms_omi  
+  object_name "Processor"
+  instance_regex ".*"
+  counter_name_regex ".*"
+  interval 30s
+</source>
+```
+
+The configurable parameters of this element are:
+* **Object_name**: the object name for the collection. Reference the objects and counters listed in the Appendix of this document
+* **Instance_regex**: a *regular expression* defining which instances to collect. The value: “.*” specifies all instances. To collect processor metrics for only the _Total instance, you could specify “_Total”. To collect process metrics for only the crond or sshd instances, you could specify: “(crond|sshd)”. 
+* **Counter_name_regex**: a *regular expression* defining which counters (for the object) to collect. Reference the objects and counters listed in the Appendix of this document. To collect all counters for the object, specify: “.*”. To collect only swap space counters for the memory object, you could specify: “.+Swap.+”
+* **Interval**: The frequency at which the object's counters are collected
+
+The default configuration for a performance metric is:
+```
+<source>
+  type oms_omi
+  object_name "Physical Disk"
+  instance_regex ".*"
+  counter_name_regex ".*"
+  interval 5m
+</source>
+
+<source>
+  type oms_omi
+  object_name "Logical Disk"
+  instance_regex ".*
+  counter_name_regex ".*"
+  interval 5m
+</source>
+
+<source>
+  type oms_omi
+  object_name "Processor"
+  instance_regex ".*
+  counter_name_regex ".*"
+  interval 30s
+</source>
+
+<source>
+  type oms_omi
+  object_name "Memory"
+  instance_regex ".*"
+  counter_name_regex ".*"
+  interval 30s
+</source>
+```
