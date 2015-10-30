@@ -137,6 +137,8 @@ AutoUpdate | When the MySQL OMI Provider is upgraded the provider will rescan fo
 
 ### Authentication File Location
 The MySQL OMI Authentication file must be located in the following location with the name `mysql-auth`.
-**File Location**: `/var/opt/microsoft/mysql-cimprov/auth/omsagent/mysql-auth`
+```
+/var/opt/microsoft/mysql-cimprov/auth/omsagent/mysql-auth
+```
 
 The file and auth + omsagent directory must be owned by the omsagent user.
