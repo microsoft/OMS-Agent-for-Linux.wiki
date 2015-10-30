@@ -284,3 +284,29 @@ The default configuration for a performance metric is:
   interval 30s
 </source>
 ```
+
+### Nagios Alerts
+To collect alerts from a Nagios server, the following configuration changes must be made:
+•	Grant the user **omsagent** read access to the Nagios log file (i.e. `/var/log/nagios/nagios.log`). Assuming the nagios.log file is owned by the group `nagios`, you can add the user **omsagent** to the **nagios** group. 
+```
+sudo usermod –a -G nagios omsagent
+```
+•	Modify the `omsagent.conf` configuration file (`/etc/opt/microsoft/omsagent/conf/omsagent.conf`). Ensure the following entries are present and not commented out:
+```
+<source>
+  type tail
+  #Update path to point to your nagios.log
+  path /var/log/nagios/nagios.log
+  format none
+  tag oms.nagios
+</source>
+
+<filter oms.nagios>
+  type filter_nagios_log
+</filter>
+```
+
+* Restart the omsagent daemon
+```
+sudo service omsagent restart
+```
