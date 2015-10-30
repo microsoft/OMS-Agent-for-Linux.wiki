@@ -310,3 +310,53 @@ sudo usermod –a -G nagios omsagent
 ```
 sudo service omsagent restart
 ```
+### Zabbix Alerts
+
+## Agent Logs
+The logs for the Operations Management Suite Agent for Linux can be found at: 
+`/var/opt/microsoft/omsagent/log/`
+The logs for the omsconfig (agent configuration) program can be found at: 
+`/var/opt/microsoft/omsconfig/log/`
+Logs for the OMI and SCX components (which provide performance metrics data) can be found at:
+`/var/opt/omi/log/ and /var/opt/microsoft/scx/log`
+
+## Uninstalling the OMS Agent for Linux
+The agent packages can be uninstalled using dpkg or rpm, or by running the bundle .sh file with the `--remove` argument. 
+
+**Debian & Ubuntu:**
+```
+> sudo dpkg –P omsconfig
+> sudo dpkg -P omsagent
+> sudo dpkg -P scx
+> sudo dpkg -P omi
+```
+
+**CentOS, Oracle Linux, RHEL, and SLES:**
+```
+> sudo rpm –e omsconfig
+> sudo rpm -e omsagent
+> sudo rpm -e scx
+> sudo rpm -e omi
+```
+
+## Compatibility with System Center Operations Manager
+The Operations Management Suite Agent for Linux shares agent binaries with the System Center Operations Manager agent. Installing the OMS Agent for Linux on a system currently managed by Operations Manager upgrades the OMI and SCX packages on the computer to a newer version. In this preview release, the OMS and System Center 2012 R2 Agents for Linux are compatible. **System Center 2012 SP1 and earlier versions are currently not compatible or supported with the OMS Agent for Linux**
+
+**Note:** if the OMS Agent for Linux is installed to a computer that is not currently managed by Operations Manager, and you then wish to manage the computer with Operations Manager, you must modify the OMI configuration prior to discovering the computer. **This step is *not* needed if the Operations Manager agent is installed before the OMS Agent for Linux.**
+
+### To enable the OMS Agent for Linux to communicate with System Center Operations Manager:
+* Edit the file `/etc/opt/omi/conf/omiserver.conf`
+* Ensure that the line beginning with **httpsport=** defines the port 1270. Such as:
+`httpsport=1270`
+* Restart the OMI server:
+`service omiserver restart` or `systemctl restart omiserver`
+
+## Known Limitations
+* **Ubuntu 15.10**
+Ubuntu Server version 15.10 is not supported in this preview
+* **Azure Diagnostics**
+For Linux virtual machines running in Azure, additional steps are required to allow data collection by Azure Diagnotstics and Operations Management Suite. To install the OMS Agent for Linux on a Linux server with the Azure Diagnostics agent, perform the following steps:
+TODO
+* **Sysklog is not supported**
+Either rsyslog or syslog-ng are required to collect syslog messages. The default syslog daemon on version 5 of Red Hat Enterprise Linux, CentOS, and Oracle Linux version (sysklog) is not supported for syslog event collection. To collect syslog data from this version of these distributions, the rsyslog daemon should be installed and configured to replace sysklog. For more information on replacing sysklog with rsyslog, see: http://wiki.rsyslog.com/index.php/Rsyslog_on_CentOS_success_story#Install_the_newly_built_rsyslog_RPM
+
